@@ -28,7 +28,7 @@ job "immich-pg-backup" {
       driver = "docker"
 
       config {
-        image        = "postgres:17-alpine"
+        image        = "postgres:18-alpine"
         network_mode = "host"
         volumes      = ["/mnt/backups/immich-pg:/backups"]
         command      = "/bin/sh"
@@ -50,7 +50,7 @@ SCRIPT
 
       template {
         data        = <<EOF
-{{ with nomadVar "nomad/jobs/immich" -}}
+{{ with nomadVar "nomad/jobs/immich-pg-backup" -}}
 PGPASSWORD={{ .DB_PASSWORD }}
 {{- end }}
 EOF
