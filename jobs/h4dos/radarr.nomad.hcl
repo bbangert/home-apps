@@ -42,7 +42,7 @@ job "radarr" {
       driver = "docker"
 
       config {
-        image        = "lscr.io/linuxserver/radarr:7.0.3.10918-ls328"
+        image        = "lscr.io/linuxserver/radarr:7.0.3.10918-ls329"
         network_mode = "host"
         ports        = ["http"]
       }
