@@ -72,13 +72,13 @@ public_apps:
     name: photos
   - zone: groovie.org
     name: files
-  - zone: groovie.org
-    name: link
 
 # Formerly public apps whose tunnel CNAME should be removed from Cloudflare.
 retired_public_apps:
   - zone: groovie.org
     name: notes
+  - zone: groovie.org
+    name: link
   - zone: ofcode.org
     name: paste
 
