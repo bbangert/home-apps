@@ -11,6 +11,9 @@
   ansible.builtin.get_url:
     url: https://apt.releases.hashicorp.com/gpg
     dest: /etc/apt/keyrings/hashicorp.asc
+    # Re-download every run: HashiCorp rotates this key, and a stale copy
+    # silently freezes the apt index at whatever version it last saw.
+    force: true
     owner: root
     group: root
     mode: "0644"
@@ -29,6 +32,8 @@
     name: "{{ 'nomad=' + nomad_version + '-1' if nomad_version else 'nomad' }}"
     state: present
     update_cache: true
+  # The package does not restart the agent on upgrade.
+  notify: restart nomad
 
 - name: Render Nomad configuration
   ansible.builtin.template:
