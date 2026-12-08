@@ -42,7 +42,7 @@ job "komga" {
       driver = "docker"
 
       config {
-        image        = "gotson/komga:1.30.2"
+        image        = "gotson/komga:1.30.3"
         network_mode = "host"
         ports        = ["http"]
       }
