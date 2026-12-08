@@ -36,7 +36,7 @@ job "grafana" {
       driver = "docker"
 
       config {
-        image        = "grafana/grafana:13.3.2"
+        image        = "grafana/grafana:13.4.0"
         network_mode = "host"
         ports        = ["http"]
       }
