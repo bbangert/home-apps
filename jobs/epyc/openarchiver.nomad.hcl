@@ -157,7 +157,7 @@ EOF
       driver = "docker"
 
       config {
-        image        = "logiclabshq/open-archiver:v0.6.2"
+        image        = "logiclabshq/open-archiver:v0.7.0"
         network_mode = "host"
         ports        = ["http", "api"]
       }
