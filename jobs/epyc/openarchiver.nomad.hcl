@@ -93,7 +93,7 @@ EOF
       }
 
       config {
-        image        = "getmeili/meilisearch:v1.60.0"
+        image        = "getmeili/meilisearch:v1.60.1"
         network_mode = "host"
         ports        = ["search"]
       }
