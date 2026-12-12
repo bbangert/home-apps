@@ -24,7 +24,7 @@ job "atuin" {
       driver = "docker"
 
       config {
-        image        = "ghcr.io/atuinsh/atuin:18.27.0"
+        image        = "ghcr.io/atuinsh/atuin:18.28.0"
         network_mode = "host"
         ports        = ["http"]
         args         = ["start"]
