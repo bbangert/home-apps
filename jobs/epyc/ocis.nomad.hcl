@@ -30,7 +30,7 @@ job "ocis" {
       driver = "docker"
 
       config {
-        image        = "owncloud/ocis:8.2.4"
+        image        = "owncloud/ocis:9.0.0"
         network_mode = "host"
         ports        = ["http"]
       }
