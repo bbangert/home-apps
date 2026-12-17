@@ -42,7 +42,7 @@ job "paperless" {
       driver = "docker"
 
       config {
-        image        = "ghcr.io/paperless-ngx/paperless-ngx:3.6.1"
+        image        = "ghcr.io/paperless-ngx/paperless-ngx:3.6.2"
         network_mode = "host"
         ports        = ["http"]
       }
