@@ -86,7 +86,7 @@ EOF
       driver = "docker"
 
       config {
-        image        = "ghcr.io/immich-app/immich-server:v3.4.2"
+        image        = "ghcr.io/immich-app/immich-server:v3.4.3"
         network_mode = "host"
         ports        = ["http"]
       }
