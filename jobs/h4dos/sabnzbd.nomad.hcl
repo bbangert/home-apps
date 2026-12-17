@@ -36,7 +36,7 @@ job "sabnzbd" {
       driver = "docker"
 
       config {
-        image        = "lscr.io/linuxserver/sabnzbd:5.1.3-ls284"
+        image        = "lscr.io/linuxserver/sabnzbd:5.2.0-ls287"
         network_mode = "host"
         ports        = ["http"]
       }
