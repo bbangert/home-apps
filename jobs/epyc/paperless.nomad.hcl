@@ -45,6 +45,12 @@ job "paperless" {
         image        = "ghcr.io/paperless-ngx/paperless-ngx:3.6.1"
         network_mode = "host"
         ports        = ["http"]
+
+        # The image's built-in HEALTHCHECK probes port 8000, but PAPERLESS_PORT
+        # is 8010, so Docker always reports the container as unhealthy.
+        healthchecks {
+          disable = true
+        }
       }
 
       volume_mount {
