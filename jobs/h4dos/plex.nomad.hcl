@@ -36,7 +36,7 @@ job "plex" {
       driver = "docker"
 
       config {
-        image        = "lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls338"
+        image        = "lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls339"
         network_mode = "host"
         ports        = ["http"]
         devices      = [{
