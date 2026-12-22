@@ -30,7 +30,7 @@ job "linkwarden" {
       driver = "docker"
 
       config {
-        image        = "ghcr.io/linkwarden/linkwarden:v2.17.0"
+        image        = "ghcr.io/linkwarden/linkwarden:v2.18.0"
         network_mode = "host"
         ports        = ["http"]
       }
