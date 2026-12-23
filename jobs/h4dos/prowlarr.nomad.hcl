@@ -30,7 +30,7 @@ job "prowlarr" {
       driver = "docker"
 
       config {
-        image        = "lscr.io/linuxserver/prowlarr:3.1.0.5799-ls173"
+        image        = "lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174"
         network_mode = "host"
         ports        = ["http"]
       }
