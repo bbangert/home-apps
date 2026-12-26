@@ -30,7 +30,7 @@ job "freshrss" {
       driver = "docker"
 
       config {
-        image        = "freshrss/freshrss:1.31.0"
+        image        = "freshrss/freshrss:1.31.1"
         network_mode = "host"
         ports        = ["http"]
       }
