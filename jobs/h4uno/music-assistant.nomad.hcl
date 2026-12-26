@@ -36,7 +36,7 @@ job "music-assistant" {
       driver = "docker"
 
       config {
-        image        = "ghcr.io/music-assistant/server:2.11.0"
+        image        = "ghcr.io/music-assistant/server:2.11.2"
         network_mode = "host"
         ports        = ["http"]
       }
