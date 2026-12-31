@@ -1,0 +1,74 @@
+- name: Deploy restic backup script
+  ansible.builtin.template:
+    src: restic-backup.sh.j2
+    dest: /usr/local/bin/restic-backup.sh
+    owner: root
+    group: root
+    mode: "0755"
+    validate: /bin/bash -n %s
+
+- name: Deploy restic prune script
+  ansible.builtin.template:
+    src: restic-prune.sh.j2
+    dest: /usr/local/bin/restic-prune.sh
+    owner: root
+    group: root
+    mode: "0755"
+    validate: /bin/bash -n %s
+
+- name: Deploy restic-backup systemd service
+  ansible.builtin.template:
+    src: restic-backup.service.j2
+    dest: /etc/systemd/system/restic-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+
+- name: Deploy restic-backup systemd timer
+  ansible.builtin.template:
+    src: restic-backup.timer.j2
+    dest: /etc/systemd/system/restic-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+    - restart restic-backup timer
+
+- name: Deploy restic-prune systemd service
+  ansible.builtin.template:
+    src: restic-prune.service.j2
+    dest: /etc/systemd/system/restic-prune.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+
+- name: Deploy restic-prune systemd timer
+  ansible.builtin.template:
+    src: restic-prune.timer.j2
+    dest: /etc/systemd/system/restic-prune.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - reload systemd
+    - restart restic-prune timer
+
+- name: Apply updated systemd units before starting timers
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start restic-backup timer
+  ansible.builtin.systemd:
+    name: restic-backup.timer
+    state: started
+    enabled: true
+
+- name: Run the prune timer only on repository owners
+  ansible.builtin.systemd:
+    name: restic-prune.timer
+    state: "{{ 'started' if restic_prune_enabled | bool else 'stopped' }}"
+    enabled: "{{ restic_prune_enabled | bool }}"

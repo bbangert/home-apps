@@ -3,45 +3,67 @@ set -euo pipefail
 
 export RESTIC_PASSWORD_FILE=/etc/restic/password
 
+# Retry just the failed destination. Exit 3 already saved a partial snapshot.
+backup() {
+  local status delay
+  for delay in 0 300 900; do
+    if (( delay )); then
+      echo "Retrying $1 in ${delay}s" >&2
+      sleep "$delay"
+    fi
+    if restic --retry-lock {{ restic_lock_wait }} -r "$1" backup "${@:2}"; then
+      return 0
+    else
+      status=$?
+    fi
+    case "$status" in
+      1|11) ;; # General failure (including network errors) or lock timeout
+      *) return "$status" ;;
+    esac
+  done
+  return "$status"
+}
+
+failed=0
 {% if restic_enable_local_repo | bool %}
-source /etc/restic/s3.env
 
 # Backup to local repo
-restic -r {{ restic_local_repo }} backup \
+backup {{ restic_local_repo | quote }} \
 {% for path in restic_backup_paths %}
   {{ path }} \
 {% endfor %}
 {% for pattern in restic_exclude_patterns %}
   --exclude '{{ pattern }}' \
 {% endfor %}
-  --tag scheduled
+  --tag scheduled || failed=1
 
 {% endif %}
 source /etc/restic/s3.env
 
 # Backup to S3 repo
-restic -r {{ restic_s3_repo }} backup \
+backup {{ restic_s3_repo | quote }} \
 {% for path in restic_backup_paths %}
   {{ path }} \
 {% endfor %}
 {% for pattern in restic_exclude_patterns %}
   --exclude '{{ pattern }}' \
 {% endfor %}
-  --tag scheduled
+  --tag scheduled || failed=1
 
 {% if restic_enable_b2_repo | bool %}
 source /etc/restic/b2.env
 
 # Backup to B2 repo
-restic -r {{ restic_b2_repo }} backup \
+backup {{ restic_b2_repo | quote }} \
 {% for path in restic_b2_backup_paths %}
   {{ path }} \
 {% endfor %}
 {% for pattern in restic_b2_exclude_patterns %}
   --exclude '{{ pattern }}' \
 {% endfor %}
-  --tag scheduled
+  --tag scheduled || failed=1
 
 {% endif %}
+if (( failed )); then exit 1; fi
 echo "Restic backup completed at $(date)"
 date +%s > /var/lib/restic-last-backup

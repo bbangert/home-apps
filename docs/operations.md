@@ -335,6 +335,31 @@ If Plex or indexers on h4dos can't see media files:
 2. If unmounted: `ssh ansible@192.168.2.39 sudo mount -a`
 3. Check NFS server on h4uno: `ssh ansible@192.168.2.36 systemctl status nfs-server`
 
+### Restic backups and retention
+
+Backups start daily between 05:00 and 05:15 UTC, after the 04:00 UTC
+unattended reboot window. Pruning starts on Sundays between 17:00 and
+17:30 UTC. Persistent timers can catch up immediately after a reboot
+or schedule change. Check for running jobs before maintenance.
+
+| Repository | Backup sources | Prune owner |
+|---|---|---|
+| Local | epyc | epyc |
+| Shared S3 | All four hosts | epyc |
+| Backblaze B2 | h4uno music library | h4uno |
+
+Restic retains seven daily, four weekly and six monthly snapshots per
+host and path set. A snapshot can satisfy multiple retention rules.
+Both services use a private cache in `/var/cache/restic` and wait up
+to two hours for repository locks. Failed backup destinations retry
+after five and fifteen minutes for general failures and lock timeouts.
+The success timestamp advances only if every destination succeeds.
+
+Use `ansible-playbook playbooks/site.yml -t restic_runtime` to deploy
+scripts, services and timers on already provisioned hosts without
+rewriting credentials. Use the full `restic` tag for initial provisioning.
+Monitor with `journalctl -u restic-backup -u restic-prune`.
+
 ### Restic backup issues
 
 Check last backup time:
@@ -346,7 +371,7 @@ ssh ansible@<node> cat /var/lib/restic-last-backup
 Run a manual backup:
 
 ```bash
-ssh ansible@<node> sudo /usr/local/bin/restic-backup.sh
+ssh ansible@<node> sudo systemctl start restic-backup.service
 ```
 
 Check backup health (requires restic env vars):
@@ -356,5 +381,16 @@ ssh ansible@<node>
 sudo -i
 source /etc/restic/s3.env
 export RESTIC_PASSWORD_FILE=/etc/restic/password
-restic -r s3:s3.amazonaws.com/<bucket> snapshots
+export RESTIC_CACHE_DIR=/var/cache/restic
+export RESTIC_REPOSITORY=s3:s3.amazonaws.com/homestar-cloudnative-pg/restic
+restic snapshots --latest 1 --group-by host,paths
+restic list locks
 ```
+
+For a stale lock, inspect it with `restic cat lock <id>` and confirm the
+owning process is gone. Check all backup hosts before running `restic unlock`.
+On the repository owner, run `restic check` and preview retention with
+`restic forget --dry-run --group-by host,paths --keep-daily 7 --keep-weekly 4 --keep-monthly 6`.
+The standard check verifies repository structure and references. A full
+data read requires `restic check --read-data` and can incur transfer charges.
+Avoid stopping a backup or prune in progress.

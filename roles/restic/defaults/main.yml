@@ -13,5 +13,11 @@ restic_b2_exclude_patterns: []
 restic_keep_daily: 7
 restic_keep_weekly: 4
 restic_keep_monthly: 6
-restic_backup_schedule: "*-*-* 03:00:00"
-restic_prune_schedule: "Sun *-*-* 04:00:00"
+restic_s3_prune_host: epyc
+restic_prune_enabled: >-
+  {{ restic_enable_local_repo | bool or restic_enable_b2_repo | bool
+     or inventory_hostname == restic_s3_prune_host }}
+restic_lock_wait: 2h
+# Start after unattended-upgrades' 04:00 UTC reboot window.
+restic_backup_schedule: "*-*-* 05:00:00 UTC"
+restic_prune_schedule: "Sun *-*-* 17:00:00 UTC"

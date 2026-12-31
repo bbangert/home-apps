@@ -3,35 +3,26 @@ set -euo pipefail
 
 export RESTIC_PASSWORD_FILE=/etc/restic/password
 
+prune() {
+  restic --retry-lock {{ restic_lock_wait }} -r "$1" forget \
+    --group-by host,paths \
+    --keep-daily {{ restic_keep_daily }} \
+    --keep-weekly {{ restic_keep_weekly }} \
+    --keep-monthly {{ restic_keep_monthly }} \
+    --prune
+}
+
+failed=0
 {% if restic_enable_local_repo | bool %}
-source /etc/restic/s3.env
-
-# Prune local repo
-restic -r {{ restic_local_repo }} forget \
-  --keep-daily {{ restic_keep_daily }} \
-  --keep-weekly {{ restic_keep_weekly }} \
-  --keep-monthly {{ restic_keep_monthly }} \
-  --prune
-
+prune {{ restic_local_repo | quote }} || failed=1
 {% endif %}
+{% if inventory_hostname == restic_s3_prune_host %}
 source /etc/restic/s3.env
-
-# Prune S3 repo
-restic -r {{ restic_s3_repo }} forget \
-  --keep-daily {{ restic_keep_daily }} \
-  --keep-weekly {{ restic_keep_weekly }} \
-  --keep-monthly {{ restic_keep_monthly }} \
-  --prune
-
+prune {{ restic_s3_repo | quote }} || failed=1
+{% endif %}
 {% if restic_enable_b2_repo | bool %}
 source /etc/restic/b2.env
-
-# Prune B2 repo
-restic -r {{ restic_b2_repo }} forget \
-  --keep-daily {{ restic_keep_daily }} \
-  --keep-weekly {{ restic_keep_weekly }} \
-  --keep-monthly {{ restic_keep_monthly }} \
-  --prune
-
+prune {{ restic_b2_repo | quote }} || failed=1
 {% endif %}
+if (( failed )); then exit 1; fi
 echo "Restic prune completed at $(date)"

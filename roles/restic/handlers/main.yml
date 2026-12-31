@@ -14,3 +14,4 @@
     name: restic-prune.timer
     state: restarted
     enabled: true
+  when: restic_prune_enabled | bool
