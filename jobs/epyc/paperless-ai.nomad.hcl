@@ -30,7 +30,7 @@ job "paperless-ai" {
       driver = "docker"
 
       config {
-        image        = "clusterzx/paperless-ai:latest"
+        image        = "clusterzx/paperless-ai:4.13.3"
         network_mode = "host"
         ports        = ["http"]
       }

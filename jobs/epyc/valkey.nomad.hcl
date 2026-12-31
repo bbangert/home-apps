@@ -26,7 +26,7 @@ job "valkey" {
       driver = "docker"
 
       config {
-        image        = "valkey/valkey:9-alpine"
+        image        = "valkey/valkey:9.2.2-alpine"
         network_mode = "host"
         ports        = ["redis"]
         args = [
